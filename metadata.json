@@ -1,0 +1,6 @@
+{
+  "name": "Framecraft",
+  "description": "Multi-format campaign creative generator that creates matching launch visuals across exact aspect ratios (9:16, 1:1, 16:9, and 5 additional formats) at 1K, 2K, and 4K resolution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
