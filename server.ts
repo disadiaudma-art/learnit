@@ -66,6 +66,29 @@ async function startServer() {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '256kb' }));
 
+  // Allow cross-origin requests from a separate frontend host (e.g. Render backend + hosted SPA)
+  const allowedOrigins = (process.env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  app.use('/api', (req, res, next) => {
+    const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+    if (allowedOrigins.length === 0) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    } else if (reqOrigin && allowedOrigins.includes(reqOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      res.setHeader('Vary', 'Origin');
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const token = extractBearerToken(req);
